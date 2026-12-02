@@ -151,3 +151,18 @@ que faltan (respaldo en imágenes, audio y video).
 8. **Tipos de regalo sin código** (`texto`, `imagen`, `youtube`, `video`, `audio`).
 9. Nuevos archivos `views.js` y `app.js` para no mezclar responsabilidades en `router.js`.
 10. **Aviso honesto**: en un repo público todo es legible; sube cada regalo en su día.
+
+
+---
+
+## v3 (01/12/2026) — Días 1 a 10 y menú
+Decisiones de Franck sobre el prompt «Calendario interactivo de amistad» (se adoptó solo en parte):
+- Se mantienen los botones de la base. Se añade **Caja fuerte** (por ahora solo visual) y el botón
+  **día / tarde / noche** para el fondo.
+- Sin corazones ni estética romántica. Descargas solo en PNG (canvas).
+- Días: 1 botón que huye · 2 botella + vale · 3 cajita de 20 frases · 4 adivina + video · 5 bingo ·
+  6 tragamonedas · 7 ruleta · 8 certificado (foto) · 9 tres vales · 10 jardín de letras.
+- Pistas = mensajes premio, una sola vez. Una revela que la caja fuerte es para el cumpleaños (14 de enero).
+- Ruleta: 10 casillas, 2 premios (4 casillas), 3 giros, premio asegurado en el tercero si no ganó.
+- Tragamonedas: siempre cumplido; triple real → pista + fondo de pantalla; triple garantizado en la jugada 10.
+- Llaves de la caja fuerte: etapa futura.

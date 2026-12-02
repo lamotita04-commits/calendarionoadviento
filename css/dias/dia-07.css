@@ -1,0 +1,61 @@
+/* Día 7 — Ruleta */
+.d07-intro { text-align: center; color: var(--fg-suave); }
+.d07-zona {
+  position: relative;
+  width: min(340px, 84vw);
+  margin: 26px auto 18px;
+}
+.d07-rueda {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 0 8px rgba(255, 255, 255, 0.08);
+  will-change: transform;
+}
+.d07-canvas { display: block; width: 100%; height: 100%; }
+.d07-centro {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 22%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 30%, #fff3c2, #e8a21a);
+  color: #7a3b00;
+  font-size: 1.6rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+/* Puntero fijo arriba */
+.d07-puntero {
+  position: absolute;
+  left: 50%;
+  top: -18px;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-left: 18px solid transparent;
+  border-right: 18px solid transparent;
+  border-top: 34px solid #fff;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
+}
+.d07-girar { display: flex; width: auto; margin: 0 auto; padding-inline: 2.2em; }
+.d07-fichas { margin: 10px 0 6px; text-align: center; font-weight: 800; letter-spacing: 0.04em; }
+.d07-lista { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.d07-chip {
+  padding: 0.45em 1em;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--fg);
+  font: 700 0.92rem var(--fuente);
+  cursor: pointer;
+}
+.d07-chip.mayor { border-color: var(--accent); color: var(--accent); }
+.d07-chip.menor { border-color: #7ad7ff; }
+.d07-vale { max-width: 300px; }
+.d07-img { max-width: 320px; margin: 0 auto 10px; }

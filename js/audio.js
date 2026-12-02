@@ -17,6 +17,7 @@ window.Advent = window.Advent || {};
   let boton = null;        // botón flotante de mute
   let listaActual = null;  // nombre de la lista sonando
   let pistas = [];         // archivos de la lista actual
+  let respaldo = null;     // lista que suena si ninguna pista de la actual existe
   let desbloqueado = false;
   let silencioUsuario = false;
   let silencioForzado = false;
@@ -72,6 +73,13 @@ window.Advent = window.Advent || {};
 
   function elegirPista() {
     const disponibles = pistas.filter((s) => !fallidos.has(s));
+    // Ningún archivo de esta lista existe → se usa la lista de respaldo
+    if (!disponibles.length && respaldo) {
+      listaActual = respaldo;
+      pistas = window.CONFIG.audios[respaldo] || [];
+      respaldo = null;
+      return elegirPista();
+    }
     if (!disponibles.length) {
       el.pause();
       el.removeAttribute("src");
@@ -95,16 +103,18 @@ window.Advent = window.Advent || {};
   };
 
   /* Reproduce una pista al azar de la lista "nombre".
-     "personalizada" permite pasar un array propio (p. ej. audio de un día). */
-  A.playList = function (nombre, personalizada) {
+     "personalizada": array propio (p. ej. la música de un día).
+     "listaRespaldo": nombre de la lista que suena si esos archivos no existen. */
+  A.playList = function (nombre, personalizada, listaRespaldo) {
     const nueva = personalizada || window.CONFIG.audios[nombre] || [];
-    // Si ya suena esa misma lista, no la reiniciamos
-    if (nombre === listaActual && el.dataset.src) {
+    // Si ya suena esa misma lista (o su respaldo), no la reiniciamos
+    if ((nombre === listaActual || (listaRespaldo && listaRespaldo === listaActual && nueva.every((s) => fallidos.has(s)))) && el.dataset.src) {
       intentarTocar();
       return;
     }
     listaActual = nombre;
     pistas = nueva;
+    respaldo = listaRespaldo || null;
     elegirPista();
   };
 

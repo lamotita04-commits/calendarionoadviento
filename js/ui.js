@@ -122,6 +122,82 @@ window.Advent = window.Advent || {};
     return cacheScripts[src];
   };
 
+  /* Hoja de estilos de un regalo (se carga una sola vez).
+     Se espera a que cargue para que el regalo no aparezca "desarmado". */
+  const cacheCSS = {};
+  UI.loadCSS = function (href) {
+    if (cacheCSS[href]) return cacheCSS[href];
+    cacheCSS[href] = new Promise((resolve) => {
+      const l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = href;
+      l.onload = () => resolve(true);
+      l.onerror = () => { console.warn("No se encontró", href); resolve(false); };
+      document.head.append(l);
+    });
+    return cacheCSS[href];
+  };
+
+  /* Descarga un <canvas> como PNG */
+  UI.descargarCanvas = function (canvas, nombreArchivo) {
+    const nombre = (nombreArchivo || "regalo") + ".png";
+    const bajar = (url, revocar) => {
+      const a = UI.el("a", { href: url, download: nombre });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      if (revocar) setTimeout(() => URL.revokeObjectURL(url), 4000);
+    };
+    if (canvas.toBlob) {
+      canvas.toBlob((blob) => (blob ? bajar(URL.createObjectURL(blob), true) : bajar(canvas.toDataURL("image/png"))), "image/png");
+    } else {
+      bajar(canvas.toDataURL("image/png"));
+    }
+    UI.toast("Descargando " + nombre + " 📥");
+  };
+
+  /* Ventana emergente sencilla (premios, pistas, avisos).
+     opciones: { icono, etiqueta, titulo, texto, contenido (Node), boton, clase }
+     Devuelve una promesa que se resuelve al cerrarla. */
+  UI.modal = function (op = {}) {
+    return new Promise((resolve) => {
+      const anterior = document.activeElement;
+      const cerrar = () => {
+        fondo.classList.add("saliendo");
+        document.removeEventListener("keydown", tecla);
+        setTimeout(() => { fondo.remove(); anterior?.focus?.(); resolve(); }, 300);
+      };
+      const tecla = (e) => { if (e.key === "Escape") cerrar(); };
+      const boton = UI.el("button", { class: "btn btn-primario", type: "button", onclick: cerrar }, op.boton || "Listo");
+      const tarjeta = UI.el("div", { class: "modal-tarjeta " + (op.clase || ""), role: "dialog", "aria-modal": "true", "aria-label": op.titulo || "Aviso" },
+        op.icono ? UI.el("div", { class: "modal-icono", "aria-hidden": "true" }, op.icono) : null,
+        op.etiqueta ? UI.el("span", { class: "chip" }, op.etiqueta) : null,
+        op.titulo ? UI.el("h3", { class: "modal-titulo" }, op.titulo) : null,
+        op.texto ? UI.el("p", { class: "modal-texto" }, op.texto) : null,
+        op.contenido || null,
+        boton
+      );
+      const fondo = UI.el("div", { class: "modal-fondo" }, tarjeta);
+      fondo.addEventListener("click", (e) => { if (e.target === fondo) cerrar(); });
+      document.addEventListener("keydown", tecla);
+      document.body.append(fondo);
+      setTimeout(() => boton.focus(), 50);
+    });
+  };
+
+  /* "2026-12-02" → "02/12/2026" */
+  UI.fechaCorta = (iso) => String(iso || "").split("-").reverse().join("/");
+
+  /* Mezcla un array (Fisher–Yates) y devuelve una copia */
+  UI.mezclar = function (arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
   /* ---------- Overlay de entrada ----------
      Sirve para dos cosas:
        1) el clic desbloquea el audio (los navegadores bloquean el autoplay)

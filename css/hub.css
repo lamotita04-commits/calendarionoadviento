@@ -210,3 +210,190 @@
 }
 .cuenta-num { font-family: var(--fuente-titulo); font-size: clamp(1.8rem, 8vw, 2.6rem); font-weight: 700; font-variant-numeric: tabular-nums; }
 .cuenta-label { color: var(--fg-suave); font-size: 0.85rem; font-weight: 700; }
+
+/* =====================================================================
+   Mejoras del inicio: cabecera, tarjeta "Hoy", puntos por rango, extras
+   ===================================================================== */
+.hub-cabecera {
+  position: relative;
+  max-width: 640px;
+  margin: 0 auto 14px;
+  padding: 6px 12px 4px;
+}
+.hub-adorno {
+  margin: 0;
+  color: var(--accent);
+  letter-spacing: 0.6em;
+  font-size: 0.9rem;
+  opacity: 0.85;
+  animation: aparecer 0.8s ease both;
+}
+
+.hoy {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 14px;
+  max-width: 560px;
+  margin: 0 auto 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--borde);
+  border-radius: 22px;
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--sombra);
+  text-align: left;
+  animation: subir 0.6s 0.1s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+}
+.hoy-nuevo { border-color: rgba(255, 207, 92, 0.7); animation: subir 0.6s 0.1s backwards, aura 2.4s ease-in-out 0.8s infinite; }
+.hoy-info { display: flex; flex-direction: column; min-width: 0; }
+.hoy-fecha { color: var(--fg-suave); font-size: 0.9rem; font-weight: 700; }
+.hoy-titulo { font-family: var(--fuente-titulo); font-size: 1.45rem; }
+.hoy-sub { color: var(--accent); font-weight: 700; font-size: 0.95rem; }
+.btn-hoy {
+  min-height: 48px;
+  border: 0;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #2a1530;
+  white-space: nowrap;
+}
+.hoy-cuenta {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--borde);
+  color: var(--fg-suave);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.hoy-cuenta-num { color: var(--fg); font-variant-numeric: tabular-nums; font-family: var(--fuente-titulo); font-size: 1.05rem; }
+
+.barra-caja { max-width: 420px; margin: 0 auto 22px; }
+.barra-caja .barra { width: 100%; margin: 0 0 6px; }
+.barra-caja small { color: var(--fg-suave); font-weight: 700; }
+
+.rango-puntos { display: flex; gap: 4px; margin-top: 6px; }
+.rango-puntos i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+}
+.rango-puntos i.nuevo { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.rango-puntos i.visto { background: var(--ok); }
+
+.hub-extras { gap: 12px; }
+.btn-extra {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 200px;
+  padding: 12px 18px;
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  background: var(--card);
+  backdrop-filter: blur(10px);
+  text-align: left;
+  text-decoration: none;
+  box-shadow: var(--sombra);
+  transition: transform 0.15s ease;
+  animation: subir 0.6s 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+}
+.btn-extra:hover { transform: translateY(-3px); }
+.btn-extra:active { transform: scale(0.97); }
+.extra-icono { font-size: 1.9rem; }
+.extra-texto { display: flex; flex-direction: column; font-weight: 800; font-size: 1.05rem; }
+.extra-texto small { color: var(--fg-suave); font-weight: 700; font-size: 0.82rem; }
+.btn-extra.usado { opacity: 0.75; }
+.btn-caja { border-color: rgba(200, 210, 255, 0.3); }
+@media (max-width: 480px) {
+  .btn-extra { flex: 1 1 100%; }
+}
+
+/* =====================================================================
+   Caja fuerte
+   ===================================================================== */
+.caja { text-align: center; }
+.caja-cuerpo-fuerte {
+  width: min(440px, 92vw);
+  margin: 10px auto 16px;
+  padding: 16px;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #59607a, #2d3245);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.15);
+}
+.caja-puerta {
+  position: relative;
+  padding: 22px 22px 120px;
+  border: 3px solid #23283a;
+  border-radius: 18px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 8px),
+    linear-gradient(145deg, #7c849f, #4a5068);
+  box-shadow: inset 0 0 0 4px #8e96b0, inset 0 6px 20px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+.caja-puerta.sacudir-caja { animation: sacudir 0.4s ease; }
+.caja-bisagras { position: absolute; left: -10px; top: 30px; bottom: 30px; display: flex; flex-direction: column; justify-content: space-between; }
+.caja-bisagras i { width: 12px; height: 46px; border-radius: 6px; background: linear-gradient(90deg, #2b3042, #6a7290); }
+.caja-cerraduras {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+.cerradura {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #c9cfe0, #6c7390 70%);
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.4), 0 2px 3px rgba(0, 0, 0, 0.35);
+  animation: aparecer 0.4s ease backwards;
+}
+.cerradura-ojo {
+  position: relative;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: #1c2030;
+}
+.cerradura-ojo::after {
+  content: "";
+  position: absolute;
+  left: 30%;
+  top: 70%;
+  width: 40%;
+  height: 120%;
+  border-radius: 0 0 2px 2px;
+  background: #1c2030;
+}
+.caja-dial {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: repeating-conic-gradient(#d7dbea 0 4deg, #9aa1bb 4deg 10deg);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 0 0 6px #b9bfd4;
+  animation: dial 8s ease-in-out infinite;
+}
+.caja-dial-centro { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f2f4fb, #8e96b0); }
+@keyframes dial { 0%, 100% { transform: translateX(-50%) rotate(0); } 50% { transform: translateX(-50%) rotate(140deg); } }
+.caja-manija {
+  position: absolute;
+  right: 22px;
+  bottom: 48px;
+  width: 22px;
+  height: 64px;
+  border-radius: 11px;
+  background: linear-gradient(90deg, #c9cfe0, #6c7390);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+}
+.caja-contador { font-size: 1.05rem; }
+.caja-texto { margin-top: 8px; font-family: var(--fuente-titulo); font-size: 1.4rem; }
+.caja-subtexto { color: var(--fg-suave); }

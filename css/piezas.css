@@ -1,0 +1,158 @@
+/* =====================================================================
+   piezas.css — Estilos de piezas reutilizables (vale, botella).
+   ===================================================================== */
+
+/* ---------- Vale (canvas) ---------- */
+.vale-caja { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.vale-canvas {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.45));
+}
+.vale-acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.desenrollar { animation: desenrollar 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) both; transform-origin: top center; }
+@keyframes desenrollar {
+  from { opacity: 0; transform: scaleY(0.05) translateY(-30px); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Sello que cae ---------- */
+.sello-animado {
+  position: fixed;
+  z-index: 66;
+  left: 50%;
+  top: 45%;
+  display: grid;
+  place-items: center;
+  width: 170px;
+  height: 170px;
+  border: 7px solid #c62828;
+  border-radius: 50%;
+  color: #c62828;
+  font: 800 2rem var(--fuente-titulo);
+  pointer-events: none;
+  animation: sellar 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) forwards;
+}
+@keyframes sellar {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(2.6) rotate(-30deg); }
+  45% { opacity: 1; transform: translate(-50%, -50%) scale(0.95) rotate(-14deg); }
+  60% { transform: translate(-50%, -50%) scale(1.05) rotate(-14deg); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1) rotate(-14deg); }
+}
+
+/* ---------- Botella en el mar ---------- */
+.botella-escena {
+  position: relative;
+  height: clamp(320px, 52vh, 440px);
+  overflow: hidden;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #ffd9a8 0%, #ffb59a 30%, #7ec8e8 31%, #2f86b8 70%, #1b5e8c 100%);
+  box-shadow: var(--sombra);
+}
+.mar-olas { position: absolute; left: 0; right: 0; top: 29%; height: 71%; }
+.ola {
+  position: absolute;
+  left: -50%;
+  width: 200%;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  animation: ola 6s ease-in-out infinite;
+}
+.ola.o1 { top: 12%; }
+.ola.o2 { top: 45%; animation-delay: -2s; opacity: 0.7; }
+.ola.o3 { top: 75%; animation-delay: -4s; opacity: 0.5; }
+@keyframes ola { 50% { transform: translateX(12%); } }
+
+.botella {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 90px;
+  height: 200px;
+  margin-left: -45px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: 50% 80%;
+  animation: flotar-botella 3.2s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+@keyframes flotar-botella {
+  0%, 100% { transform: rotate(-62deg) translateY(0); }
+  50% { transform: rotate(-56deg) translateY(-10px); }
+}
+.botella-cuerpo {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 90px;
+  height: 140px;
+  border-radius: 30px 30px 24px 24px;
+  background: linear-gradient(90deg, rgba(120, 200, 170, 0.55), rgba(190, 255, 230, 0.35) 45%, rgba(90, 170, 140, 0.6));
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+}
+.botella-cuello {
+  position: absolute;
+  left: 30px;
+  bottom: 132px;
+  width: 30px;
+  height: 46px;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(90deg, rgba(120, 200, 170, 0.6), rgba(190, 255, 230, 0.4), rgba(90, 170, 140, 0.65));
+}
+.botella-corcho {
+  position: absolute;
+  left: 32px;
+  bottom: 172px;
+  z-index: 1;
+  width: 26px;
+  height: 24px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #a86f3c, #d29a5f, #9a6030);
+}
+.botella-papel {
+  position: absolute;
+  left: 26px;
+  bottom: 18px;
+  width: 38px;
+  height: 104px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #e9d7a8, #fff5d8 50%, #e1cb94);
+  box-shadow: 0 0 0 2px rgba(150, 110, 50, 0.25);
+}
+.botella-brillo {
+  position: absolute;
+  left: 12px;
+  top: 14px;
+  width: 10px;
+  height: 90px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.5);
+}
+.botella-ayuda {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  margin: 0;
+  color: #fff;
+  font-weight: 800;
+  text-align: center;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  animation: latir 2s ease-in-out infinite;
+}
+.botella:focus-visible { outline-offset: 8px; }
+
+/* Al abrirse: la botella se endereza, salta el corcho y sale el papel */
+.botella-escena.abierta .botella { animation: enderezar 0.6s ease forwards; }
+.botella-escena.abierta .botella-corcho { animation: corcho 0.7s 0.45s ease-out forwards; }
+.botella-escena.abierta .botella-papel { animation: papel 0.7s 0.7s ease-in forwards; }
+@keyframes enderezar { to { transform: rotate(0) translateY(-10px); } }
+@keyframes corcho { to { transform: translate(60px, -140px) rotate(220deg); opacity: 0; } }
+@keyframes papel { to { transform: translateY(-190px) rotate(8deg); opacity: 0; } }

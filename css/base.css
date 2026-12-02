@@ -25,6 +25,7 @@
 *::after { box-sizing: border-box; }
 
 html { -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -188,6 +189,7 @@ img { max-width: 100%; }
 }
 
 .aparecer { animation: aparecer 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+@keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
 @keyframes aparecer {
   from { opacity: 0; transform: translateY(18px) scale(0.96); }
   to { opacity: 1; transform: none; }
@@ -250,7 +252,7 @@ img { max-width: 100%; }
 #toasts {
   position: fixed;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 84px);
+  bottom: calc(env(safe-area-inset-bottom) + 150px);
   z-index: 60;
   display: grid;
   gap: 8px;
@@ -323,7 +325,7 @@ body.modo-especial .layer-sky {
 }
 /* En el celular la luna baja para no tapar los títulos */
 @media (max-width: 760px) {
-  .luna { top: auto; bottom: 34vh; right: 7vw; width: 44px; opacity: 0.9; }
+  .luna { top: auto; bottom: 34vh; right: 7vw; width: 44px; opacity: 0.55; }
 }
 body.modo-especial .luna { filter: hue-rotate(-20deg) saturate(1.4); }
 
@@ -431,6 +433,150 @@ body.modo-especial .colina-cerca { fill: #2b1d4f; }
   from { transform: translateX(-6vw) skewX(-12deg); }
   to { transform: translateX(8vw) skewX(12deg); }
 }
+
+/* =====================================================================
+   DÍA / TARDE / NOCHE  (clases tema-dia / tema-tarde / tema-noche en body)
+   ===================================================================== */
+.btn-tema { bottom: calc(env(safe-area-inset-bottom) + 82px); }
+
+/* Transición suave del cielo al cambiar de tema */
+.cambiando-tema .layer,
+.cambiando-tema .luna,
+.cambiando-tema .sol-cielo,
+.cambiando-tema .nube-cielo,
+.cambiando-tema .layer svg * { transition: opacity 1.2s ease, fill 1.2s ease, background 1.2s ease, transform 1.2s ease, bottom 1.2s ease, top 1.2s ease; }
+
+/* Sol */
+.sol-cielo {
+  position: absolute;
+  top: 8vh;
+  right: 10vw;
+  width: clamp(70px, 11vw, 120px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbe0 0 35%, #ffe066 60%, #ffc93c);
+  box-shadow: 0 0 60px 20px rgba(255, 220, 100, 0.55), 0 0 160px 60px rgba(255, 220, 120, 0.25);
+  opacity: 0;
+}
+
+/* Nubes del cielo */
+.nube-cielo {
+  position: absolute;
+  width: 160px;
+  height: 46px;
+  border-radius: 50px;
+  background: rgba(255, 255, 255, 0.92);
+  opacity: 0;
+  animation: nube-cielo 70s linear infinite;
+}
+.nube-cielo::before,
+.nube-cielo::after { content: ""; position: absolute; border-radius: 50%; background: inherit; }
+.nube-cielo::before { width: 70px; height: 70px; top: -38px; left: 26px; }
+.nube-cielo::after { width: 54px; height: 54px; top: -26px; left: 82px; }
+.nube-cielo.c1 { top: 16vh; left: -200px; }
+.nube-cielo.c2 { top: 28vh; left: -200px; transform: scale(0.7); animation-duration: 95s; animation-delay: -40s; }
+.nube-cielo.c3 { top: 9vh; left: -200px; transform: scale(0.55); animation-duration: 120s; animation-delay: -80s; }
+@keyframes nube-cielo { to { left: 110vw; } }
+
+/* ----- DÍA ----- */
+body.tema-dia .layer-sky { background: linear-gradient(180deg, #3d9cf0 0%, #77bdf6 45%, #b9e0fb 80%, #e8f6ff 100%); }
+body.tema-dia .luna { opacity: 0; }
+body.tema-dia .sol-cielo { opacity: 1; }
+body.tema-dia .nube-cielo { opacity: 1; }
+body.tema-dia .layer-stars.on { opacity: 0; }
+body.tema-dia .colina-lejos { fill: #cfe3f5; }
+body.tema-dia .colina-cerca { fill: #eef6ff; }
+body.tema-dia .pino-lejos polygon { fill: #3f7d64; }
+body.tema-dia .pino-cerca polygon { fill: #2c6650; }
+body.tema-dia .copo { background: #fff; box-shadow: 0 0 3px rgba(60, 110, 170, 0.7); }
+body.tema-dia .ventana { fill: #fff4cf; animation: none; }
+body.tema-dia .layer-final.on { opacity: 0.35; }
+
+/* ----- TARDE ----- */
+body.tema-tarde .layer-sky { background: linear-gradient(180deg, #2a2463 0%, #6b3f8f 38%, #e0637a 70%, #ffb36b 100%); }
+body.tema-tarde .luna { opacity: 0; }
+body.tema-tarde .sol-cielo {
+  opacity: 1;
+  top: auto;
+  bottom: 30vh;
+  right: 16vw;
+  background: radial-gradient(circle, #fff0c8 0 30%, #ffb35c 65%, #ff7a5c);
+  box-shadow: 0 0 70px 30px rgba(255, 140, 90, 0.5);
+}
+body.tema-tarde .nube-cielo { opacity: 0.55; background: #ffc6b3; }
+body.tema-tarde .layer-stars.on { opacity: 0.35; }
+body.tema-tarde .colina-lejos { fill: #6b4a83; }
+body.tema-tarde .colina-cerca { fill: #4c3466; }
+body.tema-tarde .pino-lejos polygon { fill: #3a2f5c; }
+body.tema-tarde .pino-cerca polygon { fill: #2a2147; }
+
+/* ----- NOCHE: es el estilo base (arriba) ----- */
+body.tema-noche .sol-cielo { opacity: 0; }
+
+/* En el celular el sol también baja un poco para no tapar títulos */
+@media (max-width: 760px) {
+  .sol-cielo { top: auto; bottom: 36vh; right: 7vw; width: 56px; }
+  body.tema-dia .sol-cielo, body.tema-tarde .sol-cielo { opacity: 0.7; }
+  body.tema-tarde .sol-cielo { bottom: 28vh; }
+}
+
+/* Los textos que van directo sobre el cielo necesitan más sombra de día */
+body.tema-dia .titulo-vista,
+body.tema-dia .hub-sub,
+body.tema-tarde .titulo-vista { text-shadow: 0 2px 4px rgba(10, 30, 70, 0.55), 0 4px 20px rgba(10, 30, 70, 0.45); }
+
+body.tema-dia .hub-cabecera,
+body.tema-tarde .hub-cabecera {
+  border-radius: 24px;
+  background: rgba(14, 24, 60, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+body.tema-dia .hub-sub { color: #fff; }
+body.tema-dia .barra-caja small,
+body.tema-tarde .barra-caja small { color: #fff; text-shadow: 0 1px 6px rgba(10, 30, 70, 0.8); }
+body.tema-dia .d03-ayuda, body.tema-dia [class$="-intro"] { color: #fff; text-shadow: 0 1px 6px rgba(10, 30, 70, 0.8); }
+
+/* ---------- Ventana emergente (premios, pistas) ---------- */
+.modal-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(5, 8, 25, 0.7);
+  backdrop-filter: blur(4px);
+  animation: aparecer 0.35s ease both;
+}
+.modal-fondo.saliendo { animation: salir-overlay 0.3s ease forwards; }
+.modal-tarjeta {
+  width: min(420px, 100%);
+  max-height: 88dvh;
+  overflow: auto;
+  padding: 26px 22px 22px;
+  border: 1px solid var(--borde);
+  border-radius: 26px;
+  background: #151c45;
+  text-align: center;
+  box-shadow: var(--sombra);
+  animation: aparecer 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+.modal-icono { font-size: 3.4rem; line-height: 1.1; animation: flotar 2.6s ease-in-out infinite; }
+.modal-titulo { margin-top: 8px; font-size: 1.6rem; }
+.modal-texto { font-size: 1.12rem; white-space: pre-line; }
+.modal-tarjeta .btn-primario { margin-top: 8px; }
+.modal-pista { border-color: rgba(255, 207, 92, 0.6); box-shadow: var(--sombra), 0 0 40px rgba(255, 207, 92, 0.25); }
+
+/* Imagen dentro de un regalo con marco tipo certificado (día 8) */
+.marco-certificado .img-caja {
+  padding: 14px;
+  border: 3px double #d8b24a;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #fff8e1, #f3e2b0);
+  box-shadow: inset 0 0 0 6px #fff8e1, 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+.marco-certificado .img-caja img { border-radius: 4px; }
 
 /* ---------- Accesibilidad: menos movimiento ---------- */
 @media (prefers-reduced-motion: reduce) {

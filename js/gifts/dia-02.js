@@ -1,88 +1,85 @@
 /* =====================================================================
-   Día 2 — Mini jardín
-   Escena contemplativa: una flor brota (tallo → hojas → pétalos → foto)
-   y aparece un mensaje. El botón "Regar 💧" repite la animación.
-   Opciones (config.js → gifts[2]): imagen, mensaje, petalos, colorPetalo
+   Día 2 — Botella + vale
+   1) Una botella flota en el mar. Al tocarla salta el corcho y sale el papel.
+   2) El papel es un VALE (canvas) que se "desenrolla".
+   3) Botón "Sellar": cae un sello OFICIAL y queda dibujado en el vale.
+   4) Botón para descargar el vale en PNG (igual a lo que se ve).
+   Estado guardado: { abierta, sellado }
    ===================================================================== */
 
 Advent.registerGift(2, {
   render(container, ctx) {
-    const { el, imagen, confettiFrom } = ctx.ui;
-    const cfg = Object.assign({
-      imagen: "assets/img/dia-02.jpg",
-      mensaje: "🌱",
-      petalos: 8,
-      colorPetalo: "#ff9db5"
-    }, ctx.config);
-
+    const { el, confettiFrom, descargarCanvas, toast } = ctx.ui;
+    const cfg = ctx.config;
+    const estado = Object.assign({ abierta: false, sellado: false, fecha: ctx.hoy }, ctx.data.get());
+    const fecha = ctx.ui.fechaCorta(estado.fecha); // fecha de emisión = el día que lo abrió
     const timers = [];
 
-    // Pétalos repartidos en círculo (cada uno con su ángulo en --ang)
-    const petalos = el("div", { class: "petalos" });
-    for (let i = 0; i < cfg.petalos; i++) {
-      petalos.append(el("span", {
-        class: "petalo",
-        style: { "--ang": (360 / cfg.petalos) * i + "deg", "--retraso": 1.5 + i * 0.08 + "s" }
-      }));
+    const intro = el("p", { class: "d02-intro" }, cfg.intro);
+    const zona = el("div", { class: "d02-zona" });
+    container.append(intro, zona);
+
+    function mostrarVale(animar) {
+      zona.innerHTML = "";
+      let canvas = ctx.piezas.vale(cfg.vale, { sellado: estado.sellado, fecha });
+      canvas.classList.add("vale-canvas");
+      canvas.setAttribute("role", "img");
+      canvas.setAttribute("aria-label", `${cfg.vale.titulo}. ${cfg.vale.texto}`);
+      if (animar) canvas.classList.add("desenrollar");
+
+      const btnSellar = el("button", { class: "btn btn-primario d02-sellar", type: "button" }, "Sellar 🔖");
+      const btnBajar = el("button", { class: "btn", type: "button" }, "Descargar PNG 📥");
+      const nota = el("p", { class: "d02-nota" }, estado.sellado ? cfg.despuesDeSellar : "Para que sea válido, tiene que llevar el sello oficial 👇");
+      const acciones = el("div", { class: "vale-acciones" }, estado.sellado ? null : btnSellar, btnBajar);
+      const caja = el("div", { class: "vale-caja" }, canvas, nota, acciones);
+      zona.append(caja);
+
+      btnSellar.addEventListener("click", () => {
+        btnSellar.disabled = true;
+        const sello = el("div", { class: "sello-animado", "aria-hidden": "true" }, "OFICIAL");
+        document.body.append(sello);
+        timers.push(setTimeout(() => {
+          estado.sellado = true;
+          ctx.data.set(estado);
+          const nuevo = ctx.piezas.vale(cfg.vale, { sellado: true, fecha });
+          nuevo.className = canvas.className.replace("desenrollar", "");
+          nuevo.setAttribute("role", "img");
+          nuevo.setAttribute("aria-label", canvas.getAttribute("aria-label"));
+          canvas.replaceWith(nuevo);
+          canvas = nuevo;
+          nota.textContent = cfg.despuesDeSellar;
+          btnSellar.remove();
+          confettiFrom(nuevo, 70);
+        }, 420));
+        timers.push(setTimeout(() => sello.remove(), 1000));
+      });
+
+      btnBajar.addEventListener("click", () => {
+        if (!estado.sellado) toast("Ojo: todavía no tiene el sello 😏");
+        descargarCanvas(canvas, "vale-ganar-una-discusion");
+      });
     }
 
-    const centro = el("div", { class: "flor-centro" }, imagen(cfg.imagen, "Foto del día 2", "💛"));
-
-    const pasto = el("div", { class: "pasto" });
-    for (let i = 0; i < 26; i++) {
-      pasto.append(el("i", { style: { left: (i / 26) * 100 + Math.random() * 2 + "%", height: 12 + Math.random() * 16 + "px", animationDelay: Math.random() * 2 + "s" } }));
+    if (estado.abierta) {
+      intro.textContent = "Tu vale (bien guardado, como debe ser):";
+      mostrarVale(false);
+    } else {
+      const botella = ctx.piezas.botella({
+        ayuda: cfg.ayuda,
+        alAbrir: () => {
+          estado.abierta = true;
+          ctx.data.set(estado);
+          intro.textContent = "Adentro había un papel… y no es cualquier papel:";
+          mostrarVale(true);
+        }
+      });
+      zona.append(botella.nodo);
     }
 
-    const gotas = el("div", { class: "gotas", "aria-hidden": "true" });
-    const mariposa = el("div", { class: "mariposa", "aria-hidden": "true" }, "🦋");
-
-    const escena = el("div", { class: "jardin brota", style: { "--petalo": cfg.colorPetalo }, role: "img", "aria-label": "Una flor brotando en un pequeño jardín" },
-      el("div", { class: "sol" }),
-      el("div", { class: "nube n1" }),
-      el("div", { class: "nube n2" }),
-      mariposa,
-      el("div", { class: "flor" },
-        el("div", { class: "tallo" }),
-        el("div", { class: "hoja izq" }),
-        el("div", { class: "hoja der" }),
-        el("div", { class: "cabeza" }, petalos, centro)
-      ),
-      el("div", { class: "tierra" }, pasto),
-      gotas
-    );
-
-    const mensaje = el("p", { class: "texto-regalo jardin-mensaje" }, cfg.mensaje);
-    const regar = el("button", { class: "btn btn-regar", type: "button", "aria-label": "Regar la flor" }, "Regar 💧");
-
-    container.append(escena, mensaje, regar);
-
-    // Al terminar de brotar, un poco de confeti la primera vez
-    timers.push(setTimeout(() => {
-      if (!ctx.data.get()?.visto) {
-        confettiFrom(centro, 40);
-        ctx.data.set({ visto: true });
-      }
-    }, 2700));
-
-    regar.addEventListener("click", () => {
-      regar.disabled = true;
-      // Gotas cayendo
-      gotas.innerHTML = "";
-      for (let i = 0; i < 14; i++) {
-        gotas.append(el("i", { style: { left: 38 + Math.random() * 24 + "%", animationDelay: Math.random() * 0.6 + "s" } }));
-      }
-      // Reinicia la animación de la flor
-      timers.push(setTimeout(() => {
-        escena.classList.remove("brota");
-        mensaje.classList.remove("ver");
-        void escena.offsetWidth; // fuerza al navegador a "olvidar" la animación
-        escena.classList.add("brota");
-        mensaje.classList.add("ver");
-      }, 700));
-      timers.push(setTimeout(() => (regar.disabled = false), 3600));
-    });
-
-    mensaje.classList.add("ver");
+    // Las fuentes pueden terminar de cargar después: se redibuja el vale una vez
+    if (document.fonts && document.fonts.status !== "loaded") {
+      document.fonts.ready.then(() => { if (estado.abierta && zona.isConnected) mostrarVale(false); });
+    }
 
     return () => timers.forEach(clearTimeout);
   }

@@ -67,6 +67,41 @@ La clave de ejemplo es **`noadviento`**. Cámbiala antes de publicar (ver la sec
 
 ---
 
+## 2b. Qué hay hasta ahora (días 1–10)
+
+| Día | Regalo | Archivos | Qué necesitas poner |
+|---|---|---|---|
+| 1 | El botón que huye | `js/gifts/dia-01.js`, `css/dias/dia-01.css` | `assets/img/dia-01.jpg` |
+| 2 | Botella + vale «ganar una discusión» (sellable, PNG) | `dia-02.js/.css` + `js/piezas/botella.js`, `vale.js` | — |
+| 3 | Cajita de 20 frases | `dia-03` | revisar las frases |
+| 4 | Adivina (5 preguntas) + video | `dia-04` | `assets/video/dia-04.mp4` (o `youtubeId`) |
+| 5 | Bingo 3×3 → pista del día 10 | `dia-05` | revisar casillas |
+| 6 | Tragamonedas de cumplidos → triple: pista + fondo de pantalla | `dia-06` + `js/piezas/fondo.js` | revisar cumplidos |
+| 7 | Ruleta (3 giros, 2 premios) | `dia-07` | premio menor: `texto` + `assets/img/dia-07-premio.jpg` |
+| 8 | Certificado (solo la foto) | solo `config.js` | `assets/img/dia-08.jpg` |
+| 9 | Tres vales en sobres (PNG) | `dia-09` | revisar vales |
+| 10 | Jardín de flores por letras (PNG) | `dia-10` | — |
+
+**Todos los textos están en `js/config.js`** (son borrador: cámbialos con calma).
+
+### Música por día
+Cada día ya tiene `audio: ["assets/audio/dia-XX.mp3"]`. Si pones ese archivo, suena en ese día;
+si no existe, suena la música de su rango. No hay que tocar nada más.
+
+### Otras piezas nuevas
+- **Botón ☀️🌇🌙** (arriba del 🔊): cambia el fondo entre día, tarde y noche. Se recuerda.
+- **Caja fuerte** (`#/caja`): por ahora solo se ve cerrada con sus 32 cerraduras. La lógica de llaves va en otra etapa.
+- **Pistas** (`js/pistas.js`, textos en `CONFIG.pistas`): tarjetas que salen como premio. Cada una se entrega una sola vez.
+- **Estilos por día** en `css/dias/dia-XX.css`: se cargan solo al abrir ese día.
+- **Piezas reutilizables** en `js/piezas/`: el vale, la botella y el fondo de pantalla.
+
+### Probar el jardín desde la consola
+```js
+Advent.jardin.probar("hola mundo")   // dibuja esa frase al toque
+```
+
+---
+
 ## 3. Añadir un día
 
 **Sin programar** (texto, imagen, video de YouTube, video corto o audio): solo `js/config.js`:
@@ -84,7 +119,7 @@ gifts: {
 1. Copia `js/gifts/_plantilla.js` → `js/gifts/dia-07.js`.
 2. Cambia `registerGift(7, …)` por el número del día.
 3. En `config.js`: `7: { type: "module", title: "…", file: "js/gifts/dia-07.js" }`.
-4. Si necesitas estilos, añádelos al final de `css/gift.css` con un prefijo propio (`.d07-…`).
+4. Si necesitas estilos, crea `css/dias/dia-07.css` (con prefijo propio, `.d07-…`) y ponlo en `css:` de su entrada.
 
 ---
 
@@ -115,11 +150,15 @@ index.html            una sola página (SPA)
 .nojekyll             para que GitHub Pages no procese los archivos
 css/base.css          tema (colores en :root), fondo de 10 capas, botones, overlay
 css/hub.css           hub, rangos, cuadrícula de días, cuenta regresiva
-css/gift.css          caja que se abre, bloqueo, día 1, día 2, especial
+css/gift.css          caja que se abre, bloqueo, especial
+css/piezas.css        vale, botella, sello
+css/dias/             estilos propios de cada día
 css/scratch.css       rasca y gana
 js/config.js          ← TODO lo editable
 js/ui.js              helpers: el(), toast, confeti, overlay de entrada, carga de scripts
-js/state.js           fecha (Lima + servidor), progreso, clave, candados
+js/state.js           fecha (Lima + servidor), progreso, clave, candados, tema
+js/pistas.js          pistas (se entregan una sola vez)
+js/piezas/            vale.js, botella.js, fondo.js (reutilizables)
 js/audio.js           AudioManager (un solo <audio>)
 js/background.js      10 capas del fondo
 js/views.js           hub, rango, día, bloqueo, especial, cuenta regresiva

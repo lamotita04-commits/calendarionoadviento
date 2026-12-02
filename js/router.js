@@ -6,6 +6,7 @@
      #/dia/:n      regalo del día n (o pantalla de bloqueo si no toca)
      #/rasca       rasca y gana
      #/especial    regalo final (desde specialDate)
+     #/caja        caja fuerte
    Al cambiar de vista: llama al cleanup() de la anterior, quita el
    silencio forzado del audio y hace un fundido suave.
    ===================================================================== */
@@ -32,6 +33,7 @@ window.Advent = window.Advent || {};
     if ((m = ruta.match(/^\/dia\/(\d+)\/?$/))) return (c, t) => V.dia(c, Number(m[1]), t);
     if (/^\/rasca\/?$/.test(ruta)) return (c, t) => V.rasca(c, t);
     if (/^\/especial\/?$/.test(ruta)) return (c, t) => V.especial(c, t);
+    if (/^\/caja\/?$/.test(ruta)) return (c) => V.caja(c);
     return (c) => V.noEncontrado(c);
   }
 

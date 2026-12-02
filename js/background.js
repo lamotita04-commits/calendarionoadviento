@@ -18,9 +18,12 @@ window.Advent = window.Advent || {};
   /* Contenido de cada tipo de capa. Si agregas una clase nueva en config.js
      sin contenido aquí, la capa queda vacía y la decoras solo con CSS. */
   const contenidos = {
-    "layer-sky": () => "",
+    // El cielo lleva nubes (se ven de día y de tarde)
+    "layer-sky": () =>
+      '<i class="nube-cielo c1"></i><i class="nube-cielo c2"></i><i class="nube-cielo c3"></i>',
 
-    "layer-moon": () => '<div class="luna"></div>',
+    // Luna (noche) y sol (día / tarde) comparten capa
+    "layer-moon": () => '<div class="luna"></div><div class="sol-cielo"></div>',
 
     "layer-hills": () => `
       <svg viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
@@ -117,6 +120,39 @@ window.Advent = window.Advent || {};
     for (const c of capas) c.node.classList.toggle("on", dia >= c.fromDay);
     document.body.classList.toggle("modo-especial", fase === "especial");
     document.body.classList.toggle("modo-antes", fase === "antes");
+  };
+
+  /* ---------- Día / tarde / noche ----------
+     Solo cambia con el botón ☀️🌇🌙 (se recuerda la elección). */
+  const TEMAS = ["dia", "tarde", "noche"];
+  const ICONOS = { dia: "☀️", tarde: "🌇", noche: "🌙" };
+  const NOMBRES = { dia: "día", tarde: "tarde", noche: "noche" };
+
+  B.setTema = function (tema) {
+    if (!TEMAS.includes(tema)) tema = "noche";
+    TEMAS.forEach((t) => document.body.classList.toggle("tema-" + t, t === tema));
+    Advent.State.setTema(tema);
+    const btn = document.getElementById("btn-tema");
+    if (btn) {
+      const sig = TEMAS[(TEMAS.indexOf(tema) + 1) % TEMAS.length];
+      btn.textContent = ICONOS[tema];
+      btn.setAttribute("aria-label", `Fondo de ${NOMBRES[tema]}. Cambiar a ${NOMBRES[sig]}`);
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = { dia: "#5fb4ff", tarde: "#5a3d7a", noche: "#0b1230" }[tema];
+  };
+
+  B.initTema = function () {
+    const guardado = Advent.State.get().tema;
+    B.setTema(guardado || window.CONFIG.temaInicial || "noche");
+    const btn = document.getElementById("btn-tema");
+    btn?.addEventListener("click", () => {
+      const actual = TEMAS.find((t) => document.body.classList.contains("tema-" + t)) || "noche";
+      const sig = TEMAS[(TEMAS.indexOf(actual) + 1) % TEMAS.length];
+      document.body.classList.add("cambiando-tema");
+      B.setTema(sig);
+      setTimeout(() => document.body.classList.remove("cambiando-tema"), 1300);
+    });
   };
 
   Advent.Background = B;

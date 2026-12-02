@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/hub.css">
   <link rel="stylesheet" href="css/gift.css">
   <link rel="stylesheet" href="css/scratch.css">
+  <link rel="stylesheet" href="css/piezas.css">
 </head>
 <body>
   <!-- Fondo persistente: background.js crea aquí las 10 capas -->
@@ -25,6 +26,9 @@
 
   <!-- Aquí el router pinta cada vista -->
   <main id="view" class="view" tabindex="-1"></main>
+
+  <!-- Botón flotante: fondo de día / tarde / noche -->
+  <button id="btn-tema" class="btn-flotante btn-tema" type="button" aria-label="Cambiar fondo">🌙</button>
 
   <!-- Botón flotante de música -->
   <button id="btn-mute" class="btn-flotante" type="button" aria-label="Silenciar música" aria-pressed="false">🔊</button>
@@ -59,6 +63,10 @@
   <script src="js/config.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/state.js"></script>
+  <script src="js/pistas.js"></script>
+  <script src="js/piezas/vale.js"></script>
+  <script src="js/piezas/fondo.js"></script>
+  <script src="js/piezas/botella.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/background.js"></script>
   <script src="js/views.js"></script>

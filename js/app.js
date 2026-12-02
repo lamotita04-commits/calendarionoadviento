@@ -8,6 +8,7 @@
   State.load();
   document.title = CONFIG.titulo;
   Background.init();
+  Background.initTema();
   Background.update(State.backgroundDay(), State.phase()); // con el reloj local, de momento
 
   // Mientras se muestra "Toca para entrar", se consulta la hora del servidor

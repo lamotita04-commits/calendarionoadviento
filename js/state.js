@@ -41,9 +41,11 @@ window.Advent = window.Advent || {};
     openedDays: [],        // días ya abiertos, p. ej. [1, 2, 3]
     scratchByDate: {},     // { "2026-12-03": { symbols, revealed, done } }
     giftData: {},          // datos propios de cada regalo (p. ej. "ya completado")
+    pistas: {},            // pistas ya entregadas: { "d10-bingo": "2026-12-05" }
     lastVisit: null,
     unlocked: false,       // ya pasó la clave
-    muted: false           // la persona silenció la música
+    muted: false,          // la persona silenció la música
+    tema: null             // "dia" | "tarde" | "noche" (botón ☀️🌇🌙)
   });
 
   let datos = porDefecto();
@@ -82,6 +84,7 @@ window.Advent = window.Advent || {};
   S.checkPassword = (texto) => Advent.hash(texto) === C.passwordHash;
   S.setUnlocked = (v) => { datos.unlocked = !!v; S.save(); };
   S.setMuted = (v) => { datos.muted = !!v; S.save(); };
+  S.setTema = (t) => { datos.tema = t; S.save(); };
 
   S.isOpened = (n) => datos.openedDays.includes(n);
   S.markOpened = (n) => {

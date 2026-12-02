@@ -41,13 +41,37 @@ Advent.registerGift = function (id, modulo) {
 
     const titulo = fase === "especial" ? C.tituloEspecial : C.titulo;
     const sub = fase === "especial" ? C.subtituloEspecial : C.subtitulo;
+    const abiertos = S.get().openedDays.filter((d) => d <= total).length;
+    const progreso = Math.round((abiertos / total) * 100);
 
-    const pill = fase === "especial"
-      ? el("p", { class: "pill" }, "🎆 Modo recuerdo: todo abierto")
-      : el("p", { class: "pill" }, `Hoy toca el día ${dia} de ${total}`);
+    /* --- Tarjeta "Hoy": fecha, botón directo al regalo y cuenta al siguiente --- */
+    let fechaTexto = "";
+    try {
+      fechaTexto = new Intl.DateTimeFormat("es-PE", { weekday: "long", day: "numeric", month: "long", timeZone: C.timeZone }).format(new Date(S.now()));
+      fechaTexto = fechaTexto.charAt(0).toUpperCase() + fechaTexto.slice(1);
+    } catch (e) { fechaTexto = S.todayLocalISO(); }
+    const cuenta = el("span", { class: "hoy-cuenta-num" }, "--:--:--");
+    let hoy;
+    if (fase === "especial") {
+      hoy = el("div", { class: "hoy" },
+        el("div", { class: "hoy-info" },
+          el("span", { class: "hoy-fecha" }, fechaTexto),
+          el("strong", { class: "hoy-titulo" }, "🎆 Modo recuerdo"),
+          el("span", { class: "hoy-sub" }, "Todo está abierto")),
+        el("a", { class: "btn btn-hoy", href: "#/especial" }, "Abrir Especial 🎁"));
+    } else {
+      const nuevoHoy = !S.isOpened(dia);
+      const regalo = C.gifts[dia];
+      hoy = el("div", { class: "hoy" + (nuevoHoy ? " hoy-nuevo" : "") },
+        el("div", { class: "hoy-info" },
+          el("span", { class: "hoy-fecha" }, fechaTexto),
+          el("strong", { class: "hoy-titulo" }, `Día ${dia} de ${total}`),
+          regalo?.title && !nuevoHoy ? el("span", { class: "hoy-sub" }, regalo.title) : el("span", { class: "hoy-sub" }, nuevoHoy ? "¡Tienes un regalo sin abrir!" : "Ya lo abriste ✔")),
+        el("a", { class: "btn btn-hoy", href: `#/dia/${dia}`, "aria-label": `Abrir el regalo del día ${dia}` }, nuevoHoy ? "Abrir 🎁" : "Ver otra vez"),
+        dia < total ? el("p", { class: "hoy-cuenta" }, "Próximo regalo en ", cuenta) : null);
+    }
 
-    const progreso = Math.round((S.get().openedDays.filter((d) => d <= total).length / total) * 100);
-
+    /* --- Rangos, con un puntito por día --- */
     const rangos = el("div", { class: "rangos" });
     C.ranges.forEach((r, i) => {
       const info = estadoRango(r);
@@ -55,6 +79,8 @@ Advent.registerGift = function (id, modulo) {
       const detalle = info.estado === "bloqueado"
         ? "Aún no"
         : `${info.vistos}/${info.total} ${plural(info.total, "abierto", "abiertos")}`;
+      const puntos = el("span", { class: "rango-puntos", "aria-hidden": "true" },
+        r.days.map((d) => el("i", { class: S.isOpened(d) ? "visto" : S.isDayUnlocked(d) ? "nuevo" : "" })));
       rangos.append(
         el("a", {
           class: `btn-rango ${info.estado}`,
@@ -64,35 +90,94 @@ Advent.registerGift = function (id, modulo) {
         },
           el("span", { class: "rango-icono", "aria-hidden": "true" }, icono),
           el("span", { class: "rango-label" }, r.label),
-          el("span", { class: "rango-detalle" }, detalle)
+          el("span", { class: "rango-detalle" }, detalle),
+          r.days.length > 1 ? puntos : null
         )
       );
     });
 
+    /* --- Botones extra: rasca y gana, caja fuerte, especial --- */
     const extras = el("div", { class: "hub-extras" });
     if (fase === "activo") {
       const yaJugo = S.getScratch(S.todayLocalISO())?.done;
       extras.append(
-        el("a", { class: "btn btn-rasca" + (yaJugo ? " usado" : ""), href: "#/rasca", "aria-label": "Rasca y gana" },
-          "🪙 Rasca y Gana", yaJugo ? el("small", {}, " · ya jugaste hoy") : null)
+        el("a", { class: "btn-extra btn-rasca" + (yaJugo ? " usado" : ""), href: "#/rasca", "aria-label": "Rasca y gana" },
+          el("span", { class: "extra-icono", "aria-hidden": "true" }, "🪙"),
+          el("span", { class: "extra-texto" }, "Rasca y Gana", el("small", {}, yaJugo ? "Ya jugaste hoy" : "1 partida al día")))
       );
     }
+    extras.append(
+      el("a", { class: "btn-extra btn-caja", href: "#/caja", "aria-label": "Caja fuerte" },
+        el("span", { class: "extra-icono", "aria-hidden": "true" }, "🔐"),
+        el("span", { class: "extra-texto" }, "Caja fuerte", el("small", {}, "0/" + (C.cajaFuerte?.totalLlaves || 32) + " llaves")))
+    );
     if (fase === "especial") {
-      extras.append(el("a", { class: "btn btn-especial", href: "#/especial", "aria-label": "Regalo especial" }, "🎁 Especial"));
+      extras.prepend(el("a", { class: "btn btn-especial", href: "#/especial", "aria-label": "Regalo especial" }, "🎁 Especial"));
     }
 
     cont.append(
       el("section", { class: "hub" },
         el("header", { class: "hub-cabecera" },
+          el("p", { class: "hub-adorno", "aria-hidden": "true" }, "✦ ❄ ✦"),
           el("h1", { class: "hub-titulo" }, titulo),
-          el("p", { class: "hub-sub" }, sub),
-          pill
+          el("p", { class: "hub-sub" }, sub)
         ),
-        el("div", { class: "barra", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(progreso), "aria-label": "Progreso" },
-          el("span", { style: { width: progreso + "%" } })
+        hoy,
+        el("div", { class: "barra-caja" },
+          el("div", { class: "barra", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(progreso), "aria-label": "Progreso" },
+            el("span", { style: { width: progreso + "%" } })),
+          el("small", {}, `${abiertos}/${total} regalos abiertos`)
         ),
         rangos,
         extras
+      )
+    );
+
+    // Cuenta regresiva al próximo regalo (medianoche en Lima)
+    if (fase !== "activo" || dia >= total) return;
+    const objetivo = S.midnightEpoch(S.addDays(S.todayLocalISO(), 1));
+    const z = (v) => String(v).padStart(2, "0");
+    const tick = () => {
+      const resta = Math.max(0, objetivo - S.now());
+      cuenta.textContent = `${z(Math.floor(resta / 3600000))}:${z(Math.floor(resta / 60000) % 60)}:${z(Math.floor(resta / 1000) % 60)}`;
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  };
+
+  /* ======================= CAJA FUERTE =======================
+     Por ahora solo se muestra cerrada. La lógica de las 32 llaves se hará
+     en una etapa futura (y en su propio archivo). */
+  V.caja = function (cont) {
+    const cfg = C.cajaFuerte || {};
+    const total = cfg.totalLlaves || 32;
+    Audio.playList("caja", null, "hub");
+    const cerraduras = el("div", { class: "caja-cerraduras" });
+    for (let i = 1; i <= total; i++) {
+      cerraduras.append(el("span", { class: "cerradura", style: { animationDelay: i * 25 + "ms" }, title: i === total ? "1 de enero" : `Día ${i}` },
+        el("i", { class: "cerradura-ojo" })));
+    }
+    const puerta = el("div", { class: "caja-puerta", role: "img", "aria-label": `Caja fuerte cerrada con ${total} cerraduras` },
+      el("div", { class: "caja-bisagras" }, el("i"), el("i")),
+      cerraduras,
+      el("div", { class: "caja-dial" }, el("span", { class: "caja-dial-centro" })),
+      el("div", { class: "caja-manija" })
+    );
+    puerta.addEventListener("click", () => {
+      puerta.classList.remove("sacudir-caja");
+      void puerta.offsetWidth;
+      puerta.classList.add("sacudir-caja");
+      UI.toast("Cerrada. Necesitas las " + total + " llaves 🔑");
+    });
+    cont.append(
+      el("section", { class: "caja" },
+        el("nav", { class: "barra-superior" }, UI.backButton("#/", "Inicio")),
+        el("h2", { class: "titulo-vista" }, "🔐 Caja fuerte"),
+        el("div", { class: "caja-cuerpo-fuerte" }, puerta),
+        el("p", { class: "pill caja-contador" }, `🔑 0 / ${total} llaves`),
+        el("p", { class: "caja-texto" }, cfg.texto || "Algo se guarda aquí…"),
+        el("p", { class: "caja-subtexto" }, cfg.subtexto || "")
       )
     );
   };
@@ -178,7 +263,9 @@ Advent.registerGift = function (id, modulo) {
     // Música: callada si el regalo lo pide; si no, su lista propia o la del rango
     const silenciar = g && (g.mute === true || (g.mute !== false && ["youtube", "video", "audio"].includes(g.type)));
     if (silenciar) Audio.setForcedMute(true);
-    else Audio.playList(g?.audio ? "dia-" + id : listaAudio, g?.audio);
+    else Audio.playList(g?.audio ? "dia-" + id : listaAudio, g?.audio, listaAudio);
+    // Hoja de estilos propia del regalo (se espera a que cargue)
+    const cssListo = g?.css ? UI.loadCSS(g.css) : Promise.resolve();
 
     if (!g) {
       escenario.append(
@@ -199,11 +286,18 @@ Advent.registerGift = function (id, modulo) {
       else S.setGiftData("visto-" + id, true);
     }
 
+    await cssListo;
+    if (token !== Advent.Router.token()) return;
+
     const ctx = {
       day: id,
       config: g,
+      global: C,              // CONFIG completo (nombre, firma…)
       ui: UI,
       audio: Audio,
+      pistas: Advent.Pistas,
+      piezas: Advent.Piezas,
+      hoy: S.todayLocalISO(),
       data: {
         get: () => S.getGiftData(id),
         set: (v) => S.setGiftData(id, v)
@@ -255,7 +349,7 @@ Advent.registerGift = function (id, modulo) {
 
   /* Regalos que no necesitan programar nada */
   function renderGenerico(escenario, g) {
-    const tarjeta = el("div", { class: "tarjeta generico aparecer" });
+    const tarjeta = el("div", { class: "tarjeta generico aparecer " + (g.clase || "") });
     switch (g.type) {
       case "imagen":
         tarjeta.append(UI.imagen(g.src, g.title, "🖼️", "img-regalo"));

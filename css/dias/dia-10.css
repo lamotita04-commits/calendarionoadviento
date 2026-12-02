@@ -1,0 +1,58 @@
+/* Día 10 — Jardín de flores por letras */
+.d10-intro { text-align: center; color: var(--fg-suave); }
+
+/* La barra de escritura queda pegada arriba al hacer scroll (útil en el celular) */
+.d10-barra {
+  position: sticky;
+  top: calc(env(safe-area-inset-top) + 8px);
+  z-index: 5;
+  padding: 10px;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  background: rgba(18, 26, 62, 0.88);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--sombra);
+}
+.d10-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 2px solid rgba(123, 227, 154, 0.5);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--fg);
+  font: 600 1.15rem var(--fuente);
+}
+.d10-input:focus { outline: none; border-color: var(--ok); box-shadow: 0 0 0 3px rgba(123, 227, 154, 0.25); }
+.d10-info { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: 0.88rem; font-weight: 700; }
+.d10-ultima { color: var(--ok); min-height: 1.2em; }
+.d10-contador { color: var(--fg-suave); font-variant-numeric: tabular-nums; }
+
+.d10-lienzo {
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 22px;
+  box-shadow: var(--sombra);
+}
+.d10-canvas { display: block; width: 100%; }
+
+.d10-final {
+  margin-top: 16px;
+  text-align: center;
+  border-color: rgba(123, 227, 154, 0.6);
+}
+.d10-final p { margin: 0; font-family: var(--fuente-titulo); font-size: 1.3rem; }
+
+.d10-acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+.d10-bajar { width: auto; }
+
+.d10-dicc { margin-top: 18px; padding: 10px 14px; border: 1px solid var(--borde); border-radius: 16px; background: var(--card); }
+.d10-dicc summary { cursor: pointer; font-weight: 800; }
+.d10-dicc-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 6px 12px;
+  margin-top: 10px;
+  font-size: 0.92rem;
+}
+.d10-dicc-lista b { display: inline-block; min-width: 1.6em; color: var(--accent); }

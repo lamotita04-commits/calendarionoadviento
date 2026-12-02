@@ -1,0 +1,4 @@
+/* Día 2 — Botella + vale (la botella y el vale están en css/piezas.css) */
+.d02-intro { text-align: center; font-weight: 700; font-size: 1.08rem; }
+.d02-nota { margin: 0; text-align: center; color: var(--fg-suave); font-weight: 700; }
+.d02-sellar { width: auto; }

@@ -1,0 +1,42 @@
+/* Día 4 — Adivina + video */
+.d04-intro { text-align: center; color: var(--fg-suave); }
+.d04-puntos { display: flex; justify-content: center; gap: 8px; margin: 6px 0 14px; }
+.d04-puntos i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+.d04-puntos i.actual { background: var(--accent); transform: scale(1.25); }
+.d04-puntos i.ok { background: var(--ok); }
+
+.d04-tarjeta { text-align: center; }
+.d04-num { margin: 0 0 4px; color: var(--accent); font-weight: 800; font-size: 0.95rem; }
+.d04-pregunta { font-size: clamp(1.2rem, 4.6vw, 1.5rem); line-height: 1.35; margin-bottom: 16px; }
+.d04-opciones { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 560px) { .d04-opciones { grid-template-columns: 1fr 1fr; } }
+.d04-opcion {
+  min-height: 54px;
+  padding: 10px 14px;
+  border: 2px solid var(--borde);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--fg);
+  font: 700 1.02rem var(--fuente);
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.d04-opcion:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); }
+.d04-opcion:active:not(:disabled) { transform: scale(0.97); }
+.d04-opcion.mal { border-color: rgba(255, 122, 138, 0.8); background: rgba(255, 122, 138, 0.15); opacity: 0.6; animation: temblor 0.35s ease; }
+.d04-opcion.bien { border-color: var(--ok); background: rgba(123, 227, 154, 0.25); animation: pop 0.4s ease; }
+.d04-opcion:disabled { cursor: default; }
+.d04-feedback { min-height: 1.6em; margin: 12px 0 4px; font-weight: 800; }
+.d04-btn-pista { min-height: 42px; padding: 0.4em 1.1em; font-size: 0.95rem; }
+.d04-pista { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: rgba(255, 207, 92, 0.15); color: #ffe7a6; font-weight: 700; }
+
+.d04-final { text-align: center; font-size: clamp(1.4rem, 5vw, 1.8rem); }
+.d04-video { max-width: 640px; margin: 0 auto 16px; }
+.d04-otra { display: flex; margin: 0 auto; }
+.d04-sin-video { text-align: center; max-width: 520px; margin: 0 auto 16px; }
